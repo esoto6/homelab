@@ -1,0 +1,19 @@
+adguard_url: https://adguard.rubberduckops.com
+adguard_domain: home.arpa
+
+# Application names use Traefik. Infrastructure names point to each host.
+adguard_applications:
+  adguard.rubberduckops.com: traefik
+  "*.rubberduckops.com": traefik
+
+adguard_hosts: >-
+  {%- set records = {} -%}
+  {%- for host in groups['homelab'] -%}
+    {%- set entry = hostvars[host] -%}
+    {%- if entry.dns_enabled | default(true) | bool -%}
+      {%- for label in [host] + (entry.dns_aliases | default([])) -%}
+        {%- set _ = records.update({(label ~ '.' ~ adguard_domain): entry.ip_key | default(host | replace('-', '_'))}) -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {{ records | combine(adguard_applications) }}

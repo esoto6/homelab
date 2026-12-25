@@ -1,0 +1,15 @@
+http:
+  routers:
+    fitness:
+      rule: Host(`fitness.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: fitness
+      tls:
+        certResolver: letsencrypt
+  services:
+    fitness:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.docker }}:3004"
+

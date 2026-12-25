@@ -1,0 +1,76 @@
+providers:
+  file:
+    directory: /etc/traefik/conf.d/
+    watch: true
+
+entryPoints:
+  web:
+    address: ':80'
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+
+  websecure:
+    address: ':443'
+    http:
+      tls:
+        certResolver: letsencrypt
+
+  traefik:
+    address: ':8080'
+  
+  metrics:
+    address: ':8082'
+
+  mongodb:
+    address: ':27017'
+
+  minecraft-creative:
+    address: ':25565'
+
+  minecraft-survival:
+    address: ':25566'
+
+certificatesResolvers:
+  letsencrypt:
+    acme:
+      email: "edwin.soto03@gmail.com"
+      storage: /etc/traefik/ssl/acme.json
+      dnsChallenge:
+        provider: cloudflare
+        resolvers:
+          - "{{ homelab_ips.dns_primary }}:53"
+          - "{{ homelab_ips.dns_secondary }}:53"
+
+api:
+  dashboard: true
+
+metrics:
+  prometheus:
+    entryPoint: metrics
+    addEntryPointsLabels: true
+    addRoutersLabels: true
+    addServicesLabels: true
+
+log:
+  filePath: /var/log/traefik/traefik.log
+  format: json
+  level: INFO
+
+accessLog:
+  filePath: /var/log/traefik/traefik-access.log
+  format: json
+  filters:
+    statusCodes:
+      - "200"
+      - "400-599"
+    retryAttempts: true
+    minDuration: "10ms"
+  bufferingSize: 0
+  fields:
+    headers:
+      defaultMode: drop
+      names:
+        User-Agent: keep

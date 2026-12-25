@@ -1,0 +1,86 @@
+- name: Require local AdGuard credentials
+  ansible.builtin.assert:
+    that:
+      - adguard_username | default('') | length > 0
+      - adguard_password | default('') | length > 0
+    fail_msg: Set adguard_username and adguard_password in secrets.yml and pass -e @secrets.yml.
+
+- name: Manage DNS over the AdGuard Home API
+  module_defaults:
+    ansible.builtin.uri:
+      url_username: "{{ adguard_username }}"
+      url_password: "{{ adguard_password }}"
+      force_basic_auth: true
+      use_netrc: false
+      follow_redirects: none
+      timeout: "{{ adguard_timeout }}"
+      body_format: json
+  block:
+    - name: Require the shared address file
+      ansible.builtin.assert:
+        that: homelab_ips is defined and homelab_ips is mapping and homelab_ips | length > 0
+        fail_msg: Populate inventory/group_vars/all/ips.yml.
+
+    - name: Report pending records without an inventory address
+      ansible.builtin.debug:
+        msg: "Skipping {{ item.key }} until homelab_ips.{{ item.value }} is configured."
+      loop: "{{ adguard_hosts | dict2items | rejectattr('value', 'in', homelab_ips) | list }}"
+
+    - name: Read existing rewrites even during a dry run
+      ansible.builtin.uri:
+        url: "{{ adguard_api }}/list"
+        method: GET
+        return_content: true
+      check_mode: false
+      register: adguard_current
+
+    - name: Require a JSON list of DNS rewrites
+      ansible.builtin.assert:
+        that: adguard_current.json | type_debug == 'list'
+        fail_msg: Check the AdGuard API URL and reverse proxy.
+
+    - name: Validate addresses and reject ambiguous or disabled records before writing
+      ansible.builtin.assert:
+        that:
+          - item.key is match('^([*][.])?([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?[.])+[a-z0-9-]+$')
+          - homelab_ips[item.value] is defined
+          - homelab_ips[item.value] is match('^([0-9]{1,3}[.]){3}[0-9]{1,3}$')
+          - homelab_ips[item.value].split('.') | map('int') | max <= 255
+          - matches | length <= 1
+          - not matches or (matches[0].enabled | default(true) and matches[0].answer is match('^([0-9]{1,3}[.]){3}[0-9]{1,3}$'))
+        quiet: true
+      vars:
+        matches: "{{ adguard_current.json | selectattr('domain', 'equalto', item.key) | list }}"
+      loop: "{{ adguard_hosts | dict2items | selectattr('value', 'in', homelab_ips) | list }}"
+
+    - name: Plan changes for managed DNS names
+      ansible.builtin.set_fact:
+        adguard_changes: "{{ adguard_changes | default([]) + [{'old': matches | first | default(none), 'new': desired}] }}"
+      vars:
+        desired:
+          domain: "{{ item.key }}"
+          answer: "{{ homelab_ips[item.value] }}"
+          enabled: true
+        matches: "{{ adguard_current.json | selectattr('domain', 'equalto', desired.domain) | list }}"
+      when: not matches or matches[0].answer != desired.answer
+      loop: "{{ adguard_hosts | dict2items | selectattr('value', 'in', homelab_ips) | list }}"
+
+    - name: Preview DNS changes
+      ansible.builtin.debug:
+        msg: "{{ 'Update' if item.old else 'Create' }} {{ item.new.domain }}"
+      changed_when: true
+      loop: "{{ adguard_changes | default([]) }}"
+      loop_control:
+        label: "{{ item.new.domain }}"
+      when: ansible_check_mode
+
+    - name: Create or update managed DNS rewrites
+      ansible.builtin.uri:
+        url: "{{ adguard_api }}/{{ 'update' if item.old else 'add' }}"
+        method: "{{ 'PUT' if item.old else 'POST' }}"
+        body: "{{ {'target': item.old, 'update': item.new} if item.old else item.new }}"
+      changed_when: true
+      loop: "{{ adguard_changes | default([]) }}"
+      loop_control:
+        label: "{{ item.new.domain }}"
+      when: not ansible_check_mode

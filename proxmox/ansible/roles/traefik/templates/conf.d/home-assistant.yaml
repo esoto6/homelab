@@ -1,0 +1,16 @@
+http:
+  routers:
+    home-assistant:
+      rule: "Host(`ha.rubberduckops.com`)"
+      entryPoints:
+        - websecure
+      service: home-assistant
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    home-assistant:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.home_assistant }}"
+

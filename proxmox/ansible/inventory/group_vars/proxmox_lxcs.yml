@@ -1,0 +1,6 @@
+# Keep each SSH alias and its trusted key even when DNS is unavailable.
+lxc_ip: "{{ (homelab_ips | default({})).get(ip_key | default(inventory_hostname | replace('-', '_')), '') }}"
+ansible_ssh_common_args: >-
+  {{ '-o HostName=' ~ lxc_ip ~ ' -o HostKeyAlias=' ~ inventory_hostname
+     if lxc_ip is match('^([0-9]{1,3}[.]){3}[0-9]{1,3}$') and ansible_host | default(inventory_hostname) == inventory_hostname
+     else '' }}

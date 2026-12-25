@@ -1,0 +1,14 @@
+http:
+  routers:
+    homebridge:
+      rule: Host(`homebridge.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: homebridge
+      tls:
+        certResolver: letsencrypt
+  services:
+    homebridge:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.docker }}:8581"

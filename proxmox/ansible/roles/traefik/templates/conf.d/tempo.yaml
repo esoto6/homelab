@@ -1,0 +1,15 @@
+http:
+  routers:
+    tempo:
+      rule: Host(`tempo.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: tempo
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    tempo:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.tempo }}:3200"

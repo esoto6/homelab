@@ -1,0 +1,24 @@
+http:
+  routers:
+    proxmox:
+      rule: Host(`lab.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: proxmox
+      middlewares:
+        - proxmox-headers
+      tls:
+        certResolver: letsencrypt
+
+  middlewares:
+    proxmox-headers:
+      headers:
+        customRequestHeaders:
+          Host: "{{ homelab_ips.ducky01_proxmox }}:8006"
+
+  services:
+    proxmox:
+      loadBalancer:
+        servers:
+          - url: "https://{{ homelab_ips.ducky01_proxmox }}:8006"
+        serversTransport: insecureTransport

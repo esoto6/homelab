@@ -1,0 +1,15 @@
+http:
+  routers:
+    api-health:
+      rule: Host(`api-health.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: api-health
+      tls:
+        certResolver: letsencrypt
+  services:
+    api-health:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.docker }}:8000"
+

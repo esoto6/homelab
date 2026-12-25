@@ -26,11 +26,22 @@ scrape_configs:
     params:
       module:
         - {{ prometheus_pve_module | to_json }}
+      node: ["1"]
     static_configs:
       - targets:
           - {{ prometheus_proxmox_target | to_json }}
         labels:
+          __param_cluster: "1"
           app: proxmox
+{% if prometheus_proxmox_node_targets %}
+      - targets:
+{% for target in prometheus_proxmox_node_targets %}
+          - {{ target | to_json }}
+{% endfor %}
+        labels:
+          app: proxmox
+          __param_cluster: "0"
+{% endif %}
     relabel_configs:
       - source_labels:
           - __address__

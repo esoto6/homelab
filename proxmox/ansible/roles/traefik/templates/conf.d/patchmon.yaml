@@ -1,0 +1,23 @@
+http:
+  routers:
+    patchmon:
+      rule: "Host(`patchmon.rubberduckops.com`)"
+      entryPoints:
+        - websecure
+      service: patchmon
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    patchmon:
+      loadBalancer:
+        serversTransport: patchmon-longtimeout
+        servers:
+          - url: "http://{{ homelab_ips.patchmon }}:3000"
+
+  serversTransports:
+    patchmon-longtimeout:
+      forwardingTimeouts:
+        dialTimeout: "30s"
+        responseHeaderTimeout: "0s"
+        idleConnTimeout: "86400s"

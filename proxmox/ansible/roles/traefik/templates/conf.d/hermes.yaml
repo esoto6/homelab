@@ -1,0 +1,29 @@
+http:
+  routers:
+    hermes:
+      rule: "Host(`hermes.rubberduckops.com`)"
+      entryPoints:
+        - websecure
+      service: hermes
+      tls:
+        certResolver: letsencrypt
+
+    hermes-webhooks:
+      rule: "Host(`hermes.rubberduckops.com`) && PathPrefix(`/webhooks/`)"
+      entryPoints:
+        - websecure
+      priority: 10000
+      service: hermes-webhooks
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    hermes:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.hermes }}:9119"
+
+    hermes-webhooks:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.hermes }}:8644"

@@ -1,0 +1,15 @@
+http:
+  routers:
+    loki:
+      rule: Host(`loki.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: loki
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    loki:
+      loadBalancer:
+        servers:
+          - url: http://{{ homelab_ips.loki }}:3100

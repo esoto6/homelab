@@ -1,0 +1,17 @@
+http:
+  routers:
+    pbs-proxmox:
+      rule: Host(`pbs.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: pbs-proxmox
+      tls:
+        certResolver: letsencrypt
+
+
+  services:
+    pbs-proxmox:
+      loadBalancer:
+        servers:
+          - url: "https://{{ homelab_ips.pbs_proxmox }}:8007"
+        serversTransport: insecureTransport

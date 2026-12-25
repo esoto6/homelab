@@ -1,0 +1,14 @@
+tcp:
+  routers:
+    mongodb:
+      rule: "HostSNI(`*`)"
+      entryPoints:
+        - mongodb
+      service: mongodb
+
+  services:
+    mongodb:
+      loadBalancer:
+        servers:
+          - address: "{{ homelab_ips.mongodb }}:27017"
+

@@ -1,0 +1,15 @@
+http:
+  routers:
+    prometheus:
+      rule: Host(`prometheus.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: prometheus
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    prometheus:
+      loadBalancer:
+        servers:
+          - url: http://{{ homelab_ips.prometheus }}:9090

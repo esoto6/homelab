@@ -1,7 +1,14 @@
-- name: Configure existing Alloy installations
-  hosts: alloy_lxc
+- name: Install and configure Alloy
+  tags: [alloy]
+  hosts: alloy_hosts
   become: true
   serial: 1
+  pre_tasks:
+    - name: Verify local Alloy target before modifying the controller
+      ansible.builtin.assert:
+        that: homelab_ips.dev in ansible_facts.all_ipv4_addresses
+        fail_msg: Run the dev deployment on the VM listed as homelab_ips.dev.
+      when: inventory_hostname == 'dev' and ansible_connection == 'local'
   roles:
     - alloy
 
@@ -11,3 +18,18 @@
   tags: [prometheus]
   roles:
     - prometheus
+
+- name: Deploy Traefik configuration
+  hosts: traefik
+  become: true
+  tags: [never, traefik]
+  roles:
+    - traefik
+
+- name: Manage AdGuard Home DNS rewrites
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tags: [never, adguard]
+  roles:
+    - adguard

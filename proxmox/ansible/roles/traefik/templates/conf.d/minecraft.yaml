@@ -1,0 +1,24 @@
+tcp:
+  routers:
+    minecraft-creative:
+      entryPoints:
+        - minecraft-creative
+      rule: "HostSNI(`*`)"
+      service: minecraft-creative
+
+    minecraft-survival:
+      entryPoints:
+        - minecraft-survival
+      rule: "HostSNI(`*`)"
+      service: minecraft-survival
+
+  services:
+    minecraft-creative:
+      loadBalancer:
+        servers:
+          - address: "{{ homelab_ips.docker }}:25565"
+
+    minecraft-survival:
+      loadBalancer:
+        servers:
+          - address: "{{ homelab_ips.docker }}:25566"

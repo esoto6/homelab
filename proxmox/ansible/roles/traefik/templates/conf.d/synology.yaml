@@ -1,0 +1,15 @@
+http:
+  routers:
+    synology:
+      rule: Host(`synology.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: synology
+      tls:
+        certResolver: letsencrypt
+  services:
+    synology:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.synology }}:5000"
+

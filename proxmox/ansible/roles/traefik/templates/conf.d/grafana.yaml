@@ -1,0 +1,25 @@
+http:
+  routers:
+    grafana-otlp:
+      rule: Host(`grafana.rubberduckops.com`) && (PathPrefix(`/v1/traces`) || PathPrefix(`/v1/metrics`) || PathPrefix(`/v1/logs`))
+      entryPoints:
+        - websecure
+      service: grafana-otlp
+      tls:
+        certResolver: letsencrypt
+    grafana:
+      rule: Host(`grafana.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: grafana
+      tls:
+        certResolver: letsencrypt
+  services:
+    grafana:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.grafana }}:3000"
+    grafana-otlp:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.grafana }}:4318"

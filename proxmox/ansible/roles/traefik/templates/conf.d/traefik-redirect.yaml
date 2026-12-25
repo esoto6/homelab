@@ -1,0 +1,18 @@
+http:
+  routers:
+    traefik-dashboard-root:
+      rule: Host(`traefik.rubberduckops.com`) && Path(`/`)
+      entryPoints:
+        - websecure
+      middlewares:
+        - traefik-dashboard-redirect
+      service: noop@internal
+      tls:
+        certResolver: letsencrypt
+
+  middlewares:
+    traefik-dashboard-redirect:
+      redirectRegex:
+        regex: "^https://traefik\\.rubberduckops\\.com/$"
+        replacement: "https://traefik.rubberduckops.com/dashboard/"
+        permanent: true

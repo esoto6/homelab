@@ -1,0 +1,2 @@
+adguard_api: "{{ adguard_url }}/control/rewrite"
+adguard_timeout: 15

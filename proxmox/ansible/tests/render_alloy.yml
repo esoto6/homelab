@@ -1,5 +1,5 @@
 - name: Render inventory configuration locally without contacting guests
-  hosts: alloy_lxc
+  hosts: alloy_hosts
   gather_facts: false
   connection: local
   become: false

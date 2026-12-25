@@ -1,0 +1,17 @@
+http:
+  routers:
+    portainer:
+      rule: Host(`portainer.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      
+      service: portainer
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    portainer:
+      loadBalancer:
+        servers:
+          - url: "https://{{ homelab_ips.docker }}:9443"
+        serversTransport: insecureTransport

@@ -1,4 +1,6 @@
 prometheus_self_target: localhost:9090
-prometheus_traefik_target: traefik:8082
-prometheus_proxmox_target: proxmox:8006
-prometheus_pve_exporter_target: prometheus-pve-exporter:9221
+prometheus_traefik_target: "{{ homelab_ips.traefik }}:8082"
+prometheus_proxmox_target: "{{ homelab_ips.ducky01_proxmox }}:8006"
+prometheus_proxmox_node_targets:
+  - "{{ homelab_ips.ducky02_proxmox }}:8006"
+prometheus_pve_exporter_target: "{{ homelab_ips.prometheus_pve_exporter }}:9221"

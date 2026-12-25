@@ -1,0 +1,14 @@
+http:
+  routers:
+    authentik:
+      rule: Host(`auth.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: authentik
+      tls:
+        certResolver: letsencrypt
+  services:
+    authentik:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.authentik }}:9000"

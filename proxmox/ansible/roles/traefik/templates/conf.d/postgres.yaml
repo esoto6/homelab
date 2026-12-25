@@ -1,0 +1,15 @@
+http:
+  routers:
+    pg:
+      rule: Host(`pg.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: pg
+      tls:
+        certResolver: letsencrypt
+  services:
+    pg:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.postgres }}:5432"
+

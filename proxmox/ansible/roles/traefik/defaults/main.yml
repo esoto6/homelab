@@ -1,0 +1,7 @@
+traefik_source: "{{ role_path }}/templates"
+traefik_dir: /etc/traefik
+traefik_service: traefik
+traefik_static: "{{ lookup('ansible.builtin.template', traefik_source ~ '/traefik.yaml') | from_yaml }}"
+traefik_dynamic: >-
+  {{ (query('ansible.builtin.fileglob', traefik_source ~ '/conf.d/*.yaml')
+    + query('ansible.builtin.fileglob', traefik_source ~ '/conf.d/*.yml')) | sort }}

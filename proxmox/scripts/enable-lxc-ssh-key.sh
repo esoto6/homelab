@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-PUBLIC_KEY='<your-public-key-here>'
+PUBLIC_KEY='<placeholder>'
 
 if ! command -v pct >/dev/null 2>&1; then
   echo "Run this script on a Proxmox node where pct is available." >&2

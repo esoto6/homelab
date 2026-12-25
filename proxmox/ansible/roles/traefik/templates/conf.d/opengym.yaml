@@ -1,0 +1,15 @@
+http:
+  routers:
+    opengym:
+      rule: "Host(`gym.rubberduckops.com`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: opengym
+
+  services:
+    opengym:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.opengym }}:80"

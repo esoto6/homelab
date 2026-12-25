@@ -1,0 +1,5 @@
+- name: Restart Traefik
+  ansible.builtin.service:
+    name: "{{ traefik_service }}"
+    state: restarted
+  when: not ansible_check_mode

@@ -10,3 +10,4 @@ prometheus_traefik_target: ""
 prometheus_proxmox_target: ""
 prometheus_pve_exporter_target: ""
 prometheus_pve_module: default
+prometheus_proxmox_node_targets: []
