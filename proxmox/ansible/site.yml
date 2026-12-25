@@ -2,7 +2,7 @@
   tags: [alloy]
   hosts: alloy_hosts
   become: true
-  serial: 1
+  serial: "{{ ansible_check_mode | ternary('100%', 1) }}"
   pre_tasks:
     - name: Verify local Alloy target before modifying the controller
       ansible.builtin.assert:
