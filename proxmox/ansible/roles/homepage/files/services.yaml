@@ -87,11 +87,6 @@
     - Grafana:
         icon: grafana.png
         href: https://grafana.rubberduckops.com
-        widget:
-          type: grafana
-          url: https://grafana.rubberduckops.com
-          version: 2
-        widget_config: grafana
     - Prometheus:
         icon: prometheus.png
         href: https://prometheus.rubberduckops.com
@@ -110,35 +105,18 @@
     - Home Assistant:
         icon: home-assistant.png
         href: https://ha.rubberduckops.com
-        widget:
-          type: homeassistant
-          url: https://ha.rubberduckops.com
-        widget_config: ha
     - Homebridge:
         icon: homebridge.png
         href: https://homebridge.rubberduckops.com
-        widget:
-          type: homebridge
-          url: https://homebridge.rubberduckops.com
-        widget_config: homebridge
     - Mealie:
         icon: mealie.png
         href: https://mealie.rubberduckops.com
-        widget:
-          type: mealie
-          url: https://mealie.rubberduckops.com
-          version: 2
-        widget_config: mealie
     - n8n:
         icon: n8n.png
         href: https://n8n.rubberduckops.com
     - SparkyFitness:
         icon: sparkyfitness.png
         href: https://fitness.rubberduckops.com
-        widget:
-          type: sparkyfitness
-          url: https://fitness.rubberduckops.com
-        widget_config: fitness
     - HomeLable:
         icon: homepage.png
         href: https://homelable.rubberduckops.com

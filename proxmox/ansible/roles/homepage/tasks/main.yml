@@ -12,6 +12,7 @@
   loop:
     - settings.yaml
     - widgets.yaml
+    - custom.css
 
 - name: Deploy services with configured widgets
   ansible.builtin.template:
