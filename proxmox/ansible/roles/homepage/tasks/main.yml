@@ -1,0 +1,25 @@
+- name: Ensure the Homepage configuration directory exists
+  ansible.builtin.file:
+    path: "{{ homepage_config_dir }}"
+    state: directory
+
+- name: Deploy Homepage dashboard files
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ homepage_config_dir }}/{{ item }}"
+    mode: "0644"
+    backup: true
+  loop:
+    - settings.yaml
+    - widgets.yaml
+
+- name: Deploy services with configured widgets
+  ansible.builtin.template:
+    src: services.yaml.j2
+    dest: "{{ homepage_config_dir }}/services.yaml"
+    owner: "{{ homepage_config_owner }}"
+    mode: "0600"
+  vars:
+    dashboard: "{{ lookup('ansible.builtin.file', role_path ~ '/files/services.yaml') | from_yaml }}"
+  no_log: true
+  diff: false

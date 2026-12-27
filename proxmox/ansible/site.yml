@@ -62,3 +62,10 @@
       ansible.builtin.debug:
         msg: "{{ enrollment.stdout_lines + enrollment.stderr_lines }}"
       when: enrollment is not skipped
+
+- name: Deploy Homepage dashboard configuration
+  hosts: homepage
+  become: true
+  tags: [never, homepage]
+  roles:
+    - homepage

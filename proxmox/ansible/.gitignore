@@ -9,3 +9,4 @@ __pycache__/
 /roles/traefik/templates/*.env
 /roles/traefik/templates/ssl/
 /inventory/group_vars/all/ips.yml
+/inventory/group_vars/all/homepage_secrets.yml

@@ -1,0 +1,28 @@
+{% for group in dashboard %}
+{% for title, services in group.items() %}
+- {{ title }}:
+{% for service in services %}
+{% for name, card in service.items() %}
+    - {{ name }}:
+        icon: {{ card.icon }}
+        href: {{ card.href }}
+{% if card.description is defined %}
+        description: {{ card.description | to_json }}
+{% endif %}
+{% set options = homepage_widgets.get(card.widget_config | default(''), {}) %}
+{% if card.widget_config | default('') == 'patchmon' %}
+{% if options.api_key | default('') and options.api_secret | default('') %}
+{% set credentials = (options.api_key ~ ':' ~ options.api_secret) | b64encode %}
+{% set options = {'headers': {'Authorization': 'Basic ' ~ credentials}} %}
+{% else %}
+{% set options = {} %}
+{% endif %}
+{% endif %}
+{% if card.widget is defined and (card.widget_config is not defined or (options and '' not in options.values() and none not in options.values())) %}
+        widget:
+{{ card.widget | combine(options) | to_nice_yaml(indent=2, sort_keys=false) | indent(10, true) }}
+{% endif %}
+{% endfor %}
+{% endfor %}
+{% endfor %}
+{% endfor %}

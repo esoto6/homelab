@@ -1,0 +1,14 @@
+http:
+  routers:
+    homepage:
+      rule: Host(`homepage.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: homepage
+      tls:
+        certResolver: letsencrypt
+  services:
+    homepage:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.homepage }}:3000"

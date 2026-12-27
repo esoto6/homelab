@@ -12,7 +12,7 @@ source .venv/bin/activate
 
 **Run one command at a time.** Choose the task below, preview it with
 `--check`, then run the matching apply command. A plain `ansible-playbook site.yml`
-runs Alloy and Prometheus. AdGuard and Traefik require explicit tags.
+runs Alloy and Prometheus. Homepage, AdGuard and Traefik require explicit tags.
 
 | Task | Where to edit |
 | --- | --- |
@@ -21,7 +21,52 @@ runs Alloy and Prometheus. AdGuard and Traefik require explicit tags.
 | Alloy | [Group settings](inventory/group_vars/alloy_hosts.yml) and [host overrides](inventory/host_vars/) |
 | Prometheus | [Scrape targets](inventory/group_vars/prometheus_lxc.yml) |
 | AdGuard | [DNS settings](inventory/group_vars/all/adguard.yml) and local `secrets.yml` |
+| Homepage | [Dashboard files](roles/homepage/files/) and `inventory/group_vars/all/homepage_secrets.yml` |
 | Traefik | [Static config](roles/traefik/templates/traefik.yaml) and [service routes](roles/traefik/templates/conf.d/) |
+
+### Homepage LXC
+
+The existing Homepage installation must read `/opt/homepage/config`.
+The role backs up changes to `settings.yaml` and `widgets.yaml`. It renders
+`services.yaml` with mode `0600` and disables backups and diffs for that file
+because it can contain credentials. Set `homepage_config_owner` in
+`inventory/host_vars/homepage.yml` to the Homepage service user if it runs
+as a user other than root. The role leaves the service running.
+Allow `homepage.rubberduckops.com` in the service's `HOMEPAGE_ALLOWED_HOSTS`
+if host validation rejects the Traefik URL.
+
+```bash
+ansible-playbook site.yml --limit homepage --tags homepage --check
+ansible-playbook site.yml --limit homepage --tags homepage
+```
+
+#### Service widgets
+
+Traefik and Prometheus use their existing HTTPS routes by default.
+For the other [Homepage widgets](https://gethomepage.dev/widgets/services/),
+create the Git-ignored file beside `ips.yml`. Ansible loads it as inventory variables for all hosts.
+
+```bash
+(cd inventory/group_vars/all && umask 077 && cp -n homepage_secrets.yml.example homepage_secrets.yml)
+```
+
+Fill in the entries you want and rerun the Homepage deployment above.
+Leave unused entries blank or remove them. Keep this file available for
+each deployment. Without it, the role reverts to the two default widgets.
+Use dedicated read-only credentials where available. Dashboard viewers
+can see widget data, including personal fitness metrics if enabled.
+
+- For [PatchMon](https://patchmon.net/docs/patchmon-api-integrations-guide#gethomepage-dashboard-card),
+  enter the raw API key and secret under `homepage_widgets.patchmon` as
+  `api_key` and `api_secret`. Ansible encodes both for the Basic auth header.
+- For Lab, Ducky02 and PBS, enter the API token ID as `username` and the
+  token secret as `password`. Verify the PVE node names against Proxmox.
+- Set Portainer's `env` to the environment ID and Uptime Kuma's `slug` to
+  the public status page name following `/status/`.
+- Use API keys or tokens for Portainer, Authentik, Home Assistant, Mealie
+  and SparkyFitness. Other username/password pairs use service logins.
+- The defaults assume Grafana newer than 10.4, Authentik 2025.8 or later
+  and Mealie v2. Add `version: 1` to the relevant mapping for older releases.
 
 ### Check inventory and connectivity
 
