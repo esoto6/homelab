@@ -204,6 +204,13 @@ Run the opt-in Traefik role with `--tags traefik` from `proxmox/ansible`. It tar
 `/etc/traefik/traefik.yaml`. Override `traefik_dir` or `traefik_service` in
 `inventory/host_vars/traefik.yml` if needed.
 
+The role expects CrowdSec and crowdsec-firewall-bouncer to be installed by the
+Proxmox helper with local API credentials already configured. Port 8080 on
+loopback belongs to CrowdSec. The dashboard uses HTTPS on port 443.
+The role installs crowdsecurity/traefik and manages /etc/crowdsec/acquis.d/traefik.yaml.
+Run `cscli metrics show acquisition` and `cscli bouncers list` on the LXC
+to check parsing and recent firewall decision pulls.
+
 Commit the templates under `roles/traefik/templates/`. Keep Cloudflare
 credentials and SSL files on the VM.
 
@@ -250,3 +257,16 @@ managed names. Removing a name from the mapping leaves its DNS record intact.
 The preview reads the live rewrite list. Apply creates missing entries and
 updates changed addresses. Run the preview again to confirm zero changes.
 Clients need the `home.arpa` search domain for short names such as `ssh traefik`.
+
+## CrowdSec dashboard
+
+Alloy scrapes CrowdSec on the Traefik LXC over loopback. Grafana uses the
+existing Prometheus data source (UID `ffttiufocx14we`). Edit
+`roles/grafana/files/crowdsec.json` to change the dashboard in Security.
+Changing the dashboard provider restarts Grafana. Dashboard JSON updates
+are picked up automatically.
+
+```sh
+ansible-playbook site.yml --limit traefik --tags alloy
+ansible-playbook site.yml --limit grafana --tags grafana
+```

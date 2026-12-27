@@ -29,6 +29,18 @@
     path: "{{ traefik_dir }}/conf.d"
     state: directory
 
+- name: Register a dedicated Traefik bouncer and keep its key on the LXC
+  ansible.builtin.shell: |
+    set -eu
+    umask 077
+    key=$(cscli bouncers add traefik-plugin -o raw)
+    test -n "$key"
+    printf '%s' "$key" > {{ (traefik_dir ~ '/crowdsec.key') | quote }}
+  args:
+    creates: "{{ traefik_dir }}/crowdsec.key"
+  no_log: true
+  notify: Restart Traefik
+
 - name: Deploy app and service definitions
   ansible.builtin.template:
     src: "{{ item }}"
@@ -41,3 +53,58 @@
     dest: "{{ traefik_dir }}/traefik.yaml"
     backup: true
   notify: Restart Traefik
+
+- name: Install the Traefik collection in the existing CrowdSec installation
+  ansible.builtin.command:
+    cmd: cscli collections install crowdsecurity/traefik
+    creates: /etc/crowdsec/collections/traefik.yaml
+  notify: Restart CrowdSec
+
+- name: Read Traefik access logs in CrowdSec
+  ansible.builtin.copy:
+    dest: /etc/crowdsec/acquis.d/traefik.yaml
+    mode: "0644"
+    content: |
+      filenames:
+        - {{ traefik_static.accessLog.filePath | to_json }}
+      labels:
+        type: traefik
+  notify: Restart CrowdSec
+
+- name: Validate CrowdSec before restarting services
+  ansible.builtin.command: crowdsec -t -c /etc/crowdsec/config.yaml
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Release port 8080 before starting the CrowdSec API
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start CrowdSec
+  ansible.builtin.service:
+    name: crowdsec
+    enabled: true
+    state: started
+
+- name: Wait for the CrowdSec local API
+  ansible.builtin.command: cscli lapi status
+  register: crowdsec_api
+  until: crowdsec_api.rc == 0
+  retries: 10
+  delay: 2
+  changed_when: false
+  when: not ansible_check_mode
+
+- name: Enable and start the existing firewall bouncer
+  ansible.builtin.service:
+    name: crowdsec-firewall-bouncer
+    enabled: true
+    state: started
+
+- name: Wait for the firewall bouncer to finish starting
+  ansible.builtin.command: systemctl is-active crowdsec-firewall-bouncer
+  register: crowdsec_bouncer
+  until: crowdsec_bouncer.rc == 0
+  retries: 15
+  delay: 2
+  changed_when: false
+  when: not ansible_check_mode

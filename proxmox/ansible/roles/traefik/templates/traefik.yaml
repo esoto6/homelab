@@ -15,12 +15,11 @@ entryPoints:
   websecure:
     address: ':443'
     http:
+      middlewares:
+        - crowdsec@file
       tls:
         certResolver: letsencrypt
 
-  traefik:
-    address: ':8080'
-  
   metrics:
     address: ':8082'
 
@@ -62,15 +61,15 @@ log:
 accessLog:
   filePath: /var/log/traefik/traefik-access.log
   format: json
-  filters:
-    statusCodes:
-      - "200"
-      - "400-599"
-    retryAttempts: true
-    minDuration: "10ms"
   bufferingSize: 0
   fields:
     headers:
       defaultMode: drop
       names:
         User-Agent: keep
+
+experimental:
+  plugins:
+    crowdsec:
+      moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+      version: v1.8.5

@@ -55,6 +55,15 @@
     msg: "Previous configuration: {{ alloy_config_result.backup_file }}"
   when: alloy_config_result.backup_file is defined
 
+- name: Grant Alloy read-only group access to selected logs
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: file
+    group: "{{ alloy_service_user }}"
+    mode: "0640"
+  loop: "{{ alloy_readable_logs }}"
+  notify: Restart Alloy
+
 - name: Apply pending restart
   ansible.builtin.meta: flush_handlers
 

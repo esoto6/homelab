@@ -1,0 +1,338 @@
+{
+  "uid": "crowdsec-traefik",
+  "title": "CrowdSec · Traefik",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "tags": [
+    "crowdsec",
+    "traefik"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "CrowdSec scrape",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ffttiufocx14we"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Down",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Up",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"crowdsec\",host=\"traefik\"}",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ffttiufocx14we"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Access lines read",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ffttiufocx14we"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(cs_filesource_hits_total{job=\"crowdsec\",host=\"traefik\",acquis_type=\"traefik\"})",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ffttiufocx14we"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Parsed successfully",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ffttiufocx14we"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum(cs_parser_hits_ok_total{job=\"crowdsec\",host=\"traefik\",acquis_type=\"traefik\"}) / sum(cs_filesource_hits_total{job=\"crowdsec\",host=\"traefik\",acquis_type=\"traefik\"})",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ffttiufocx14we"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Last community pull",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ffttiufocx14we"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - cs_capi_last_pull_timestamp{job=\"crowdsec\",host=\"traefik\"}",
+          "instant": true,
+          "range": false,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ffttiufocx14we"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Traefik access lines per second",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ffttiufocx14we"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(cs_filesource_hits_total{job=\"crowdsec\",host=\"traefik\",acquis_type=\"traefik\"}[5m]))",
+          "legendFormat": "Read",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ffttiufocx14we"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(rate(cs_parser_hits_ok_total{job=\"crowdsec\",host=\"traefik\",acquis_type=\"traefik\"}[5m]))",
+          "legendFormat": "Parsed",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ffttiufocx14we"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Decision polls per minute",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ffttiufocx14we"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "60 * sum by (bouncer) (rate(cs_lapi_bouncer_requests_total{job=\"crowdsec\",host=\"traefik\",route=\"/v1/decisions/stream\"}[5m]))",
+          "legendFormat": "auto",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ffttiufocx14we"
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Alerts by reason · current count",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ffttiufocx14we"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (reason) (cs_alerts{job=\"crowdsec\",host=\"traefik\"})",
+          "legendFormat": "auto",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ffttiufocx14we"
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Decision polls · cumulative",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "ffttiufocx14we"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (bouncer) (cs_lapi_bouncer_requests_total{job=\"crowdsec\",host=\"traefik\",route=\"/v1/decisions/stream\"})",
+          "legendFormat": "auto",
+          "instant": false,
+          "range": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "ffttiufocx14we"
+          }
+        }
+      ]
+    }
+  ]
+}

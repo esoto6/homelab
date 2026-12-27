@@ -3,7 +3,16 @@ alloy_app_scrapes:
     address: 127.0.0.1:8082
     instance: traefik:8082
     service_name: traefik
+  - name: crowdsec
+    address: 127.0.0.1:6060
+    instance: traefik:6060
+    service_name: crowdsec
 alloy_file_logs:
   - name: traefik
     path: /var/log/traefik/*.log
     service_name: traefik
+
+# copytruncate preserves the group and mode of both active logs.
+alloy_readable_logs:
+  - /var/log/traefik/traefik.log
+  - /var/log/traefik/traefik-access.log

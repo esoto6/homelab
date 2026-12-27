@@ -1,0 +1,42 @@
+- name: Create the dashboard directory
+  ansible.builtin.file:
+    path: /var/lib/grafana/dashboards/crowdsec
+    state: directory
+    mode: "0755"
+
+- name: Deploy CrowdSec dashboard
+  ansible.builtin.copy:
+    src: crowdsec.json
+    dest: /var/lib/grafana/dashboards/crowdsec/crowdsec.json
+    mode: "0644"
+
+- name: Configure CrowdSec dashboard provider
+  ansible.builtin.copy:
+    dest: /etc/grafana/provisioning/dashboards/crowdsec.yaml
+    mode: "0644"
+    content: |
+      apiVersion: 1
+      providers:
+        - name: CrowdSec
+          orgId: 1
+          folder: Security
+          type: file
+          updateIntervalSeconds: 30
+          options:
+            path: /var/lib/grafana/dashboards/crowdsec
+  register: crowdsec_provider
+
+- name: Load changed dashboard provider
+  ansible.builtin.service:
+    name: grafana-server
+    state: restarted
+  when: crowdsec_provider.changed
+
+- name: Wait for Grafana
+  ansible.builtin.uri:
+    url: http://127.0.0.1:3000/api/health
+  register: grafana_health
+  until: grafana_health.status == 200
+  retries: 20
+  delay: 2
+  when: not ansible_check_mode

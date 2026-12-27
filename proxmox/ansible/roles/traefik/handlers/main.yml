@@ -3,3 +3,9 @@
     name: "{{ traefik_service }}"
     state: restarted
   when: not ansible_check_mode
+
+- name: Restart CrowdSec
+  ansible.builtin.service:
+    name: crowdsec
+    state: restarted
+  when: not ansible_check_mode

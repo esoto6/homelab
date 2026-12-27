@@ -33,3 +33,32 @@
   tags: [never, adguard]
   roles:
     - adguard
+
+- name: Provision CrowdSec dashboard
+  hosts: grafana
+  become: true
+  tags: [never, grafana]
+  roles:
+    - grafana
+
+- name: Enroll the existing engine in CrowdSec Console
+  hosts: traefik
+  become: true
+  gather_facts: false
+  tags: [never, crowdsec_console]
+  tasks:
+    - name: Read Console enrollment status
+      ansible.builtin.command: cscli console status -o json
+      register: console_status
+      check_mode: false
+      changed_when: false
+
+    - name: Request browser enrollment while keeping context and manual sharing disabled
+      ansible.builtin.command: cscli console enroll --quick --name traefik --disable context --disable manual
+      register: enrollment
+      when: not (console_status.stdout | from_json).console.enrolled
+
+    - name: Show browser approval instructions to the operator
+      ansible.builtin.debug:
+        msg: "{{ enrollment.stdout_lines + enrollment.stderr_lines }}"
+      when: enrollment is not skipped
