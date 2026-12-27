@@ -1,0 +1,28 @@
+http:
+  routers:
+    adguard02:
+      rule: Host(`adguard02.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: adguard02
+      tls:
+        certResolver: letsencrypt
+
+    adguard-sync:
+      rule: Host(`adguard-sync.rubberduckops.com`)
+      entryPoints:
+        - websecure
+      service: adguard-sync
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    adguard02:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.adguard02 }}:80"
+
+    adguard-sync:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.adguard02 }}:8080"

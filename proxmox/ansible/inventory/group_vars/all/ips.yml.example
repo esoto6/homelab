@@ -26,3 +26,4 @@ homelab_ips:
   prometheus_pve_exporter: ""
   tailscale: ""
   dev: ""
+  adguard02: ""
