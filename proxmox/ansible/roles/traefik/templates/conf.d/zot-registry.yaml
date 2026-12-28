@@ -1,0 +1,15 @@
+http:
+  routers:
+    zot:
+      rule: "Host(`zot.rubberduckops.com`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: letsencrypt
+      service: zot
+
+  services:
+    zot:
+      loadBalancer:
+        servers:
+          - url: "http://{{ homelab_ips.zot }}:8080"
